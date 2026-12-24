@@ -140,7 +140,7 @@ real do_ewald(bool                           havePbcXY2Walls,
               const matrix                   box,
               const gmx_domdec_t*            dd,
               int                            natoms,
-              matrix                         lrvir,
+              matrix                         virial,
               real                           ewaldcoeff,
               real                           lambda,
               real*                          dvdlambda,
@@ -186,7 +186,8 @@ real do_ewald(bool                           havePbcXY2Walls,
 
     bFreeEnergy = (freeEnergyPerturbationType != FreeEnergyPerturbationType::No);
 
-    clear_mat(lrvir);
+    // Accumulate the unscaled sum separately from the charge correction.
+    matrix lrvir = {};
 
     calc_lll(boxDiag, lll);
     tabulateStructureFactors(natoms, coords, et->kmax, eir, lll);
@@ -303,6 +304,7 @@ real do_ewald(bool                           havePbcXY2Walls,
     lrvir[YY][XX] = lrvir[XX][YY];
     lrvir[ZZ][XX] = lrvir[XX][ZZ];
     lrvir[ZZ][YY] = lrvir[YY][ZZ];
+    m_add(virial, lrvir, virial);
 
     energy *= scaleRecip;
 
@@ -337,9 +339,11 @@ real ewald_charge_correction(const gmx_domdec_t*         dd,
 
         *dvdlambda += -vol * (qs2B - qs2A) * fac;
 
+        // The energy is proportional to 1/V. Each diagonal virial element
+        // is half its derivative with respect to the corresponding strain.
         for (int d = 0; d < DIM; d++)
         {
-            vir[d][d] += vc;
+            vir[d][d] -= 0.5_real * enercorr;
         }
     }
 

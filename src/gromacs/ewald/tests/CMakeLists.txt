@@ -43,6 +43,7 @@ gmx_add_unit_test(EwaldUnitTests ewald-test
     HARDWARE_DETECTION
     DYNAMIC_REGISTRATION
     CPP_SOURCE_FILES
+        ewald.cpp
         pmebsplinetest.cpp
         pmegathertest.cpp
         pmesolvetest.cpp

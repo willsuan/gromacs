@@ -96,7 +96,9 @@ struct gmx_ewald_tab_t
     std::vector<t_complex> tab_qxyz;
 };
 
-/*! \brief Do the long-ranged part of an Ewald calculation */
+/*! \brief Do the long-ranged part of an Ewald calculation.
+ *
+ * Adds the reciprocal-space contribution to the supplied virial. */
 real do_ewald(bool                           havePbcXY2Walls,
               real                           wallEwaldZfac,
               real                           epsilonR,
@@ -108,7 +110,7 @@ real do_ewald(bool                           havePbcXY2Walls,
               const matrix                   box,
               const gmx_domdec_t*            dd,
               int                            natoms,
-              matrix                         lrvir,
+              matrix                         virial,
               real                           ewaldcoeff,
               real                           lambda,
               real*                          dvdlambda,

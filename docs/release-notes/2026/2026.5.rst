@@ -57,6 +57,18 @@ atoms were perturbed. This bug has been present in release 2025.0 to 2026.4.
 
 :issue:`5730`
 
+Correct the pressure for systems with a net charge using PME or Ewald
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+The net-charge correction contributed an incorrect virial with PME.
+With direct Ewald summation, the reciprocal-space calculation discarded
+that contribution. Both errors affected the pressure and could change
+the box evolution when pressure coupling was active. At a fixed box
+and configuration the energies, forces and free-energy derivatives
+are unchanged.
+
+:issue:`5822`
+
 Fixed check for SETTLE interactions on particles with perturbed atoms
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
